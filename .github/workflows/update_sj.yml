@@ -37,7 +37,7 @@ jobs:
         run: |
           git config user.name "flipradar-bot"
           git config user.email "flipradar-bot@users.noreply.github.com"
-          FILES="omegn.json sales_omegn.json nordsjaelland_huse.json sales_nordsjaelland_huse.json vest.json sales_vest.json syd.json sales_syd.json"
+          FILES="omegn.json sales_omegn.json nordsjaelland_huse.json sales_nordsjaelland_huse.json vest.json sales_vest.json syd.json sales_syd.json arkiv_omegn.json arkiv_nordsjaelland_huse.json arkiv_vest.json arkiv_syd.json"
           mkdir -p /tmp/ny
           for f in $FILES; do [ -f "data/$f" ] && cp "data/$f" /tmp/ny/; done
           # De nye data vinder altid: hent nyeste version af projektet og læg filerne ovenpå

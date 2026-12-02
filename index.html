@@ -133,6 +133,8 @@ dialog::backdrop{background:rgba(24,35,43,.45)}
 .compdot.ren{background:#7B4FB0;font-size:10px;width:26px;height:26px}
 .compdot.ren.sm{width:22px;height:18px;border-radius:9px}
 .btn.more{display:block;width:calc(100% - 24px);margin:12px;padding:12px}
+.planer{display:grid;gap:8px}.planer img{display:block;width:100%;max-height:420px;object-fit:contain;background:#fff;border:1px solid var(--line,#ddd);border-radius:8px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
 .compdot.sm{width:18px;height:18px;font-size:10px;border-width:1px;box-shadow:none;vertical-align:-3px;margin-right:4px}
 .htab input{width:84px;border:1px solid var(--line);border-radius:5px;padding:4px 6px;text-align:right}
 .htab td{vertical-align:middle}
@@ -408,6 +410,10 @@ $('list').addEventListener('click',e=>{if(e.target.closest('[data-more]')){more(
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('row'))openDrawer(e.target.dataset.id)});
 
 /* ---------- Detaljer ---------- */
+/* Link til boligens side på Boligsiden. Bygges ud fra adressen, hvis dataene ikke har det */
+const slugTxt=t=>String(t||'').toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa').replace(/[éè]/g,'e').replace(/ü/g,'u').replace(/\bst\./g,'0').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function bsUrl(l){return l.bs||`https://www.boligsiden.dk/adresse/${slugTxt(l.adresse)}-${l.postnr}-${slugTxt(l.by)}`}
+const planer=l=>(l.plantegninger&&l.plantegninger.length?l.plantegninger:l.plantegning?[l.plantegning]:[]);
 function renHTML(l,lvl,c){const mk=l.marked||{};if(c.salg==null)return '';
  if(mk.renAntal===undefined)return '<h3>Renoverede boliger i området</h3><p class="small">Priser fra renoverede handler vises efter næste dataopdatering.</p>';
  const rp=renPris(mk,c.sp.m2),op=rp.m2/rp.base-1;
@@ -474,7 +480,8 @@ function openDrawer(id,keep){const l=byId[id];if(!l)return;
  ${l.saerlig?`<p class="bad">Annoncen nævner "${esc(l.saerlig)}". Boligen har sandsynligvis særlige vilkår og kan ikke sammenlignes direkte med almindelige frie salg. Læs annoncen grundigt.</p>`:''}
  ${!l.saerlig&&tjek(l)?'<p class="bad">Prisen ligger over 40 % under markedsniveauet. Det skyldes oftest særlige vilkår, som ikke fremgår af de første linjer i annoncen. Tjek annoncen, før du regner videre.</p>':''}
  ${l.titel?`<h3>${esc(l.titel)}</h3>`:''}<p>${esc(l.beskrivelse)}${l.beskrivelse.length>=480?' ...':''}</p>
- <p>${l.url?`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">Åbn annoncen</a>`:''} ${l.plantegning?`<a class="btn" href="${esc(l.plantegning)}" target="_blank" rel="noopener">Plantegning</a>`:''}</p>
+ <p class="links">${l.url?`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">Åbn hos mægleren</a>`:''}<a class="btn" href="${esc(bsUrl(l))}" target="_blank" rel="noopener">Se på Boligsiden</a></p>
+ ${planer(l).length?`<h3>Plantegning</h3><div class="planer">${planer(l).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener" title="Åbn plantegningen i fuld størrelse"><img src="${esc(u)}" alt="Plantegning ${i+1}" loading="lazy"></a>`).join('')}</div><p class="small">Tryk på plantegningen for at åbne den i fuld størrelse.</p>`:''}
  <h3>Markedsniveau</h3>${marketHTML(l)}
  ${l.tidligereSalg?.length?`<h3>Tidligere salg af boligen</h3><table class="comps"><tbody>${l.tidligereSalg.map(t=>`<tr><td>${datoTxt(t.dato)}</td><td class="r">${kr(t.pris)}</td></tr>`).join('')}</tbody></table>`:''}
  <p>${l.hjemfald?'<span class="small">Annoncen nævner hjemfaldspligt.</span>':`<button class="btn" data-hjemf>${S.hjemf[l.id]?'Fjern markering af hjemfaldspligt':'Markér som hjemfaldspligt'}</button>`}</p>

@@ -257,9 +257,13 @@ def parse_case(c):
         "beskrivelse": c.get("descriptionBody") or "",
         "lat": lat,
         "lng": lon,
-        "url": c.get("caseUrl") or "",
+        "url": c.get("caseUrl") or c.get("caseURL") or c.get("url") or "",
+        "bs": ("https://www.boligsiden.dk/adresse/" + (c.get("slugAddress") or a.get("slugAddress")
+               or c.get("slug") or a.get("slug"))) if (c.get("slugAddress") or a.get("slugAddress")
+                                                     or c.get("slug") or a.get("slug")) else "",
         "billede": pick_image(c.get("defaultImage")),
         "plantegning": pick_image((c.get("floorPlanImages") or [None])[0], 1440),
+        "plantegninger": [u for u in (pick_image(f, 1440) for f in (c.get("floorPlanImages") or [])[:4]) if u],
         "tidligereSalg": [{"dato": r["date"], "pris": r["amount"]} for r in regs[:4]],
     }
 
@@ -428,7 +432,7 @@ def update_arkiv(listings):
         k = addr_key(l["adresse"], l["postnr"])
         e = ark.get(k) or {"f": today}
         e.update({"a": l["adresse"], "z": l["postnr"], "g": l["gruppe"], "m2": l["m2"],
-                  "p": l["pris"], "t": today, "u": l["url"]})
+                  "p": l["pris"], "t": today, "u": l["url"] or l.get("bs") or ""})
         if l.get("stand") and l["stand"] != "ukendt":
             e["s"] = l["stand"]
         else:
